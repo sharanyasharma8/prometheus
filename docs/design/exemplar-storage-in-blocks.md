@@ -1,7 +1,19 @@
-# Design proposal: Persist exemplars in TSDB blocks
+# Exemplar storage in TSDB blocks
 
-Status: proposal for maintainer discussion
+Status: design proposal for maintainer discussion
 Related issue: https://github.com/prometheus/prometheus/issues/11964
+
+## Summary
+
+OpenMetrics backfill can read exemplar records, and the appender accepts them. However, the current TSDB does not store exemplars in blocks. After a block is flushed and the database is reopened, those exemplars are not available through the exemplar query API.
+
+A complete change needs three parts:
+
+1. Write exemplar records into each block.
+2. Read exemplar records from blocks and merge them with head results.
+3. Preserve the records through compaction, deletion, and backfill.
+
+This document describes the design questions and tests that need agreement before implementation. It does not propose a promtool-only change because that would not make exemplars available after a block is reopened.
 
 ## Problem statement
 
